@@ -1,0 +1,12 @@
+flowchart TD
+    A([Reception NetworkEvent]) --> B{IP deja bloquee ?}
+    B -- Oui --> Z([Rejet perimetrique])
+    B -- Non --> C[Mise a jour ConcurrentHashMap & Profil]
+    C --> D[Evaluation Hybride: Regles + Z-Score + ML]
+    D --> E{Score >= Seuil ?}
+    E -- Non --> F[Enregistrement TreeMap & Buffer]
+    E -- Oui --> G[Generation Alerte & Correlation Incident]
+    G --> H[Reponse Auto: Blocage IP / Isolation]
+    H --> F
+    F --> I[Persistance Asynchrone SQLite]
+    I --> J([Fin Traitement])

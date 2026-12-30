@@ -1,0 +1,20 @@
+sequenceDiagram
+    participant Host as VirtualHostTask
+    participant Gate as PerimeterGatekeeper (Semaphore)
+    participant Queue as BoundedEventQueue
+    participant Worker as EventProcessingEngine
+    participant Hybrid as HybridDetectionEngine
+    participant DB as SQLite (CompletableFuture)
+    participant UI as JavaFX (Platform.runLater)
+
+    Host->>Gate: tryConnect()
+    Host->>Queue: offer(NetworkEvent, 50ms)
+    Host->>Gate: disconnect()
+    Worker->>Queue: poll(100ms)
+    Worker->>Hybrid: evaluate(event, ipState, profile)
+    Hybrid-->>Worker: HybridDetectionResult(score, method)
+    alt triggered
+        Worker->>Worker: correlate incident & auto-block
+        Worker->>DB: runAsyncIo(alertRepository.save)
+    end
+    UI->>Worker: captureDashboardSnapshot()

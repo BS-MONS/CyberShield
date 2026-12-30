@@ -1,0 +1,42 @@
+classDiagram
+    class CyberShieldService {
+        -SecurityConfig config
+        -BoundedEventQueue eventQueue
+        -EventProcessingEngine processingEngine
+        -NetworkSimulator networkSimulator
+        -MachineLearningLabService mlLabService
+        +startSimulation()
+        +runPerformanceLabAsync(int)
+        +askAssistant(String) String
+    }
+    class EventProcessingEngine {
+        -ConcurrentHashMap ipActivityMap
+        -ConcurrentHashMap deviceProfiles
+        -TreeMap chronologicalHistory
+        -ReentrantLock historyLock
+        +processSingleEvent(NetworkEvent)
+        +blockIp(String, String, int, boolean)
+    }
+    class HybridDetectionEngine {
+        -RiskScoringEngine ruleEngine
+        -MachineLearningLabService mlLab
+        +evaluate(NetworkEvent, IpActivityState, DeviceBehavioralProfile, SecurityConfig) HybridDetectionResult
+    }
+    class BoundedEventQueue {
+        -BlockingQueue queue
+        -AtomicInteger enqueuedCount
+        -AtomicInteger droppedCount
+        +offer(NetworkEvent) boolean
+        +poll(long, TimeUnit) NetworkEvent
+    }
+    class StreamAnalyticsService {
+        +groupEventsByType(List) Map
+        +partitionSuspiciousEvents(List) Map
+        +topPayloadTags(List, int) LinkedHashMap
+        +rankTopSuspiciousIps(List, int) LinkedHashMap
+    }
+    CyberShieldService --> EventProcessingEngine
+    CyberShieldService --> BoundedEventQueue
+    CyberShieldService --> StreamAnalyticsService
+    EventProcessingEngine --> HybridDetectionEngine
+    EventProcessingEngine --> BoundedEventQueue

@@ -1,0 +1,16 @@
+target/
+*.db
+*.db-wal
+*.db-shm
+*.log
+*.ser
+*.pdf
+*.csv
+*.json
+.idea/
+*.iml
+.vscode/
+dependency-reduced-pom.xml
+CyberShield-v1.0.0/
+
+.mybatis/

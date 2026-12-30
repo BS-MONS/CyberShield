@@ -1,0 +1,31 @@
+erDiagram
+    NETWORK_EVENTS {
+        TEXT id PK
+        TEXT timestamp
+        TEXT source_ip
+        TEXT destination_ip
+        TEXT source_host
+        INTEGER port
+        TEXT event_type
+        INTEGER bytes_transferred
+        INTEGER risk_score
+        INTEGER suspicious
+    }
+    SECURITY_ALERTS {
+        TEXT id PK
+        TEXT timestamp
+        TEXT source_ip
+        TEXT threat_type
+        TEXT severity
+        INTEGER risk_score
+        INTEGER related_event_count
+        INTEGER blocked
+    }
+    BLOCKED_IPS {
+        TEXT ip_address PK
+        TEXT reason
+        TEXT blocked_at
+        TEXT expires_at
+        INTEGER risk_score
+        INTEGER auto_blocked
+    }

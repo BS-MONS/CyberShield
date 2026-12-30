@@ -1,0 +1,10 @@
+flowchart LR
+    subgraph Poste["Poste Local Windows / JVM 21"]
+        APP["CyberShield 1.0.0 (Maven / JavaFX 21)"]
+        DB[("cybershield.db (SQLite WAL)")]
+        ML["cybershield-models.ser"]
+        EXP["Exports PDF / CSV / JSON"]
+        APP --> DB
+        APP --> ML
+        APP --> EXP
+    end

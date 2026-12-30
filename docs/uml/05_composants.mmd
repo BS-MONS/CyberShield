@@ -1,0 +1,9 @@
+flowchart TB
+    UI[JavaFX Enterprise SOC / Pac-Man Terminal] --> SVC[CyberShieldService Facade]
+    SVC --> SIM[simulation: NetworkSimulator, VirtualHostTask]
+    SVC --> CONC[concurrency: BoundedEventQueue, ThreadPoolManager, PerimeterGatekeeper]
+    SVC --> ENG[engine: EventProcessingEngine]
+    ENG --> DET[detection & ai: HybridDetectionEngine, ML Models, Correlation]
+    SVC --> ANA[analytics: StreamAnalyticsService, StressTestService, MapsBenchmark]
+    ENG --> REPO[repository: DatabaseManager, Event/Alert/BlockedIp Repositories]
+    REPO --> DB[(SQLite WAL)]

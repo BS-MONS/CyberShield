@@ -1,0 +1,11 @@
+stateDiagram-v2
+    [*] --> NEW: new Thread(task)
+    NEW --> RUNNABLE: start()
+    RUNNABLE --> TIMED_WAITING: sleep() / poll(timeout)
+    RUNNABLE --> WAITING: wait() / Condition.await()
+    RUNNABLE --> BLOCKED: attente synchronized
+    TIMED_WAITING --> RUNNABLE: expiration delai
+    WAITING --> RUNNABLE: notifyAll() / signalAll()
+    BLOCKED --> RUNNABLE: verrou libere
+    RUNNABLE --> TERMINATED: fin run() / interrupt()
+    TERMINATED --> [*]

@@ -1,0 +1,6 @@
+flowchart LR
+    E[NetworkEvent] --> CHM[ConcurrentHashMap: computeIfAbsent / merge / compute]
+    CHM --> TM[TreeMap chronologique + ReentrantLock]
+    TM --> STR[Java Streams: filter, map, flatMap, reduce]
+    STR --> COL[groupingBy, partitioningBy, toMap]
+    COL --> LHM[LinkedHashMap Top-N IPs & Tags]
