@@ -145,7 +145,7 @@ public class MlLabController implements DashboardPage {
         timeCol.setCellValueFactory(c -> new SimpleStringProperty(String.format("%.2f", c.getValue().trainingTimeMs())));
         timeCol.setPrefWidth(85);
 
-        table.getColumns().addAll(nameCol, accCol, precCol, recCol, f1Col, cmCol, timeCol);
+        table.getColumns().setAll(List.of(nameCol, accCol, precCol, recCol, f1Col, cmCol, timeCol));
 
         metricsChart.setAnimated(false);
         metricsChart.setPrefHeight(250);
