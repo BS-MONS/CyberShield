@@ -6,22 +6,27 @@ import com.cybershield.model.NetworkEvent;
 import com.cybershield.service.CyberShieldService;
 import com.cybershield.util.TimeUtils;
 import javafx.beans.property.SimpleIntegerProperty;
-import javafx.beans.property.SimpleLongProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
+import javafx.scene.control.Button;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
+import javafx.scene.control.Separator;
+import javafx.scene.control.SplitPane;
 import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
+import javafx.scene.paint.Color;
+import javafx.scene.shape.Circle;
 
 import java.util.List;
 import java.util.Locale;
@@ -35,7 +40,8 @@ public class LiveMonitorController implements DashboardPage {
     private final TextField searchField = new TextField();
     private final ComboBox<String> typeFilter = new ComboBox<>();
     private final CheckBox suspiciousOnlyCheck = new CheckBox("Suspicious Only");
-    private final Label countLabel = new Label("Showing 0 events");
+    private final Label countLabel = new Label("0 events");
+    private NetworkEvent selectedEvent;
 
     public LiveMonitorController(CyberShieldService service) {
         this.service = service;
@@ -44,7 +50,7 @@ public class LiveMonitorController implements DashboardPage {
 
     @SuppressWarnings("unchecked")
     private VBox buildView() {
-        VBox container = new VBox(16);
+        VBox container = new VBox(14);
         container.setFillWidth(true);
 
         Label title = new Label("Live Events");
@@ -52,65 +58,71 @@ public class LiveMonitorController implements DashboardPage {
         Label subtitle = new Label("Real-time stream of simulated network and authentication events");
         subtitle.getStyleClass().add("page-subtitle");
 
-        searchField.setPromptText("Search IP, host, tags, or details...");
-        searchField.setPrefWidth(280);
+        searchField.setPromptText("Search IP, host, or details...");
+        searchField.setPrefWidth(260);
         typeFilter.getItems().add("All Types");
         for (EventType t : EventType.values()) {
             typeFilter.getItems().add(t.name());
         }
         typeFilter.getSelectionModel().selectFirst();
-        countLabel.getStyleClass().add("secondary-label");
+        countLabel.getStyleClass().add("pill-badge-blue");
 
-        HBox filterBar = new HBox(12, searchField, typeFilter, suspiciousOnlyCheck, countLabel);
+        Region barSpacer = new Region();
+        HBox.setHgrow(barSpacer, Priority.ALWAYS);
+        HBox filterBar = new HBox(10, searchField, typeFilter, suspiciousOnlyCheck, barSpacer, countLabel);
         filterBar.setAlignment(Pos.CENTER_LEFT);
 
         TableView<NetworkEvent> table = new TableView<>(tableData);
-        VBox.setVgrow(table, Priority.ALWAYS);
+        table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
+        table.setPlaceholder(new Label("Start simulation or click Inject 10k to see live events."));
 
         TableColumn<NetworkEvent, String> timeCol = new TableColumn<>("Timestamp");
         timeCol.setCellValueFactory(c -> new SimpleStringProperty(TimeUtils.formatShort(c.getValue().getTimestamp())));
-        timeCol.setPrefWidth(110);
+        timeCol.setPrefWidth(100);
+        timeCol.setCellFactory(col -> monoCell());
 
         TableColumn<NetworkEvent, String> srcCol = new TableColumn<>("Source IP");
         srcCol.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getSourceIp()));
-        srcCol.setPrefWidth(125);
+        srcCol.setPrefWidth(115);
+        srcCol.setCellFactory(col -> monoCell());
 
         TableColumn<NetworkEvent, String> dstCol = new TableColumn<>("Destination IP");
         dstCol.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getDestinationIp()));
-        dstCol.setPrefWidth(125);
+        dstCol.setPrefWidth(115);
+        dstCol.setCellFactory(col -> monoCell());
 
         TableColumn<NetworkEvent, String> hostCol = new TableColumn<>("Host");
         hostCol.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getSourceHost()));
-        hostCol.setPrefWidth(95);
+        hostCol.setPrefWidth(88);
 
-        TableColumn<NetworkEvent, Number> portCol = new TableColumn<>("Port");
-        portCol.setCellValueFactory(c -> new SimpleIntegerProperty(c.getValue().getPort()));
-        portCol.setPrefWidth(65);
+        TableColumn<NetworkEvent, String> portCol = new TableColumn<>("Port");
+        portCol.setCellValueFactory(c -> new SimpleStringProperty(String.valueOf(c.getValue().getPort())));
+        portCol.setPrefWidth(58);
+        portCol.setCellFactory(col -> monoCell());
 
         TableColumn<NetworkEvent, String> typeCol = new TableColumn<>("Event Type");
         typeCol.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getEventType().getDisplayName()));
-        typeCol.setPrefWidth(160);
+        typeCol.setPrefWidth(155);
 
-        TableColumn<NetworkEvent, Number> bytesCol = new TableColumn<>("Bytes");
-        bytesCol.setCellValueFactory(c -> new SimpleLongProperty(c.getValue().getBytesTransferred()));
-        bytesCol.setPrefWidth(90);
+        TableColumn<NetworkEvent, String> bytesCol = new TableColumn<>("Size");
+        bytesCol.setCellValueFactory(c -> new SimpleStringProperty(formatBytes(c.getValue().getBytesTransferred())));
+        bytesCol.setPrefWidth(80);
+        bytesCol.setCellFactory(col -> monoCell());
 
         TableColumn<NetworkEvent, Number> riskCol = new TableColumn<>("Risk");
         riskCol.setCellValueFactory(c -> new SimpleIntegerProperty(c.getValue().getRiskScore()));
-        riskCol.setPrefWidth(75);
+        riskCol.setPrefWidth(72);
         riskCol.setCellFactory(col -> new TableCell<>() {
             @Override
             protected void updateItem(Number item, boolean empty) {
                 super.updateItem(item, empty);
                 if (empty || item == null) {
                     setText(null);
-                    setText(null);
                     setGraphic(null);
-                    setStyle("");
                 } else {
                     int score = item.intValue();
-                    String dotColor = score >= 80 ? "#D65D65" : (score >= 40 ? "#C69A48" : "#459B76");
-                    javafx.scene.shape.Circle dot = new javafx.scene.shape.Circle(4, javafx.scene.paint.Color.web(dotColor));
+                    String dotColor = score >= 80 ? "#FF6B7A" : (score >= 40 ? "#F59E0B" : "#10B981");
+                    Circle dot = new Circle(4, Color.web(dotColor));
                     Label num = new Label(String.valueOf(score));
                     num.getStyleClass().add("mono-text");
                     HBox box = new HBox(6, dot, num);
@@ -123,48 +135,112 @@ public class LiveMonitorController implements DashboardPage {
 
         TableColumn<NetworkEvent, String> detailsCol = new TableColumn<>("Details");
         detailsCol.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getDetails()));
-        detailsCol.setPrefWidth(260);
+        detailsCol.setPrefWidth(200);
 
         table.getColumns().addAll(timeCol, srcCol, dstCol, hostCol, portCol, typeCol, bytesCol, riskCol, detailsCol);
 
-        VBox detailPanel = new VBox(10);
+        VBox detailPanel = new VBox(12);
         detailPanel.getStyleClass().add("surface-panel");
+        detailPanel.setMinWidth(270);
         detailPanel.setPrefWidth(300);
-        detailPanel.setMinWidth(260);
+
         Label detailHeading = new Label("Event Details");
         detailHeading.getStyleClass().add("section-title");
-        Label detailBody = new Label("Select an event row to inspect packet metadata and risk context.");
-        detailBody.getStyleClass().add("secondary-label");
-        detailBody.setWrapText(true);
-        detailPanel.getChildren().addAll(detailHeading, detailBody);
+        Label detailSub = new Label("Select an event row to inspect metadata.");
+        detailSub.getStyleClass().add("secondary-label");
+        detailSub.setWrapText(true);
 
-        table.getSelectionModel().selectedItemProperty().addListener((obs, oldEv, ev) -> {
-            if (ev == null) {
-                detailBody.setText("Select an event row to inspect packet metadata and risk context.");
-            } else {
-                detailBody.setText(
-                        "Time: " + TimeUtils.formatShort(ev.getTimestamp()) + "\n"
-                        + "Source: " + ev.getSourceIp() + " (" + ev.getSourceHost() + ")\n"
-                        + "Destination: " + ev.getDestinationIp() + ":" + ev.getPort() + "\n"
-                        + "Type: " + ev.getEventType().getDisplayName() + "\n"
-                        + "Bytes: " + ev.getBytesTransferred() + "\n"
-                        + "Risk Score: " + ev.getRiskScore() + "/100\n\n"
-                        + ev.getDetails()
-                );
+        Label srcVal = new Label("—");
+        srcVal.getStyleClass().add("mono-text");
+        Label dstVal = new Label("—");
+        dstVal.getStyleClass().add("mono-text");
+        Label typeVal = new Label("—");
+        Label sizeVal = new Label("—");
+        sizeVal.getStyleClass().add("mono-text");
+        Label riskVal = new Label("—");
+        riskVal.getStyleClass().add("mono-text");
+        Label descVal = new Label("—");
+        descVal.setWrapText(true);
+        descVal.getStyleClass().add("secondary-label");
+
+        Button blockSrcBtn = new Button("Block Source IP");
+        blockSrcBtn.getStyleClass().add("btn-danger");
+        blockSrcBtn.setMaxWidth(Double.MAX_VALUE);
+        blockSrcBtn.setDisable(true);
+        blockSrcBtn.setOnAction(e -> {
+            if (selectedEvent != null) {
+                String ip = selectedEvent.getSourceIp();
+                if (service.isIpBlocked(ip)) service.unblockIp(ip);
+                else service.blockIp(ip, selectedEvent.getEventType().getDisplayName(), selectedEvent.getRiskScore());
+                blockSrcBtn.setText(service.isIpBlocked(ip) ? "Unblock Source IP" : "Block Source IP");
             }
         });
 
-        javafx.scene.control.SplitPane split = new javafx.scene.control.SplitPane(table, detailPanel);
-        split.setDividerPositions(0.76);
-        split.setStyle("-fx-background-color: transparent; -fx-padding: 0;");
+        detailPanel.getChildren().addAll(
+                detailHeading, detailSub, new Separator(),
+                fieldRow("Source", srcVal),
+                fieldRow("Destination", dstVal),
+                fieldRow("Event Type", typeVal),
+                fieldRow("Payload Size", sizeVal),
+                fieldRow("Risk Score", riskVal),
+                fieldRow("Details", descVal),
+                new Separator(),
+                blockSrcBtn
+        );
+
+        table.getSelectionModel().selectedItemProperty().addListener((obs, oldEv, ev) -> {
+            selectedEvent = ev;
+            if (ev == null) {
+                detailSub.setText("Select an event row to inspect metadata.");
+                blockSrcBtn.setDisable(true);
+            } else {
+                detailSub.setText("Captured at " + TimeUtils.formatFull(ev.getTimestamp()));
+                srcVal.setText(ev.getSourceIp() + " (" + ev.getSourceHost() + ")");
+                dstVal.setText(ev.getDestinationIp() + ":" + ev.getPort());
+                typeVal.setText(ev.getEventType().getDisplayName());
+                sizeVal.setText(formatBytes(ev.getBytesTransferred()));
+                riskVal.setText(ev.getRiskScore() + " / 100");
+                descVal.setText(ev.getDetails());
+                blockSrcBtn.setDisable(false);
+                blockSrcBtn.setText(service.isIpBlocked(ev.getSourceIp()) ? "Unblock Source IP" : "Block Source IP");
+            }
+        });
+
+        SplitPane split = new SplitPane(table, detailPanel);
+        split.setDividerPositions(0.75);
         VBox.setVgrow(split, Priority.ALWAYS);
 
         searchField.textProperty().addListener((obs, o, n) -> refreshTable());
         typeFilter.valueProperty().addListener((obs, o, n) -> refreshTable());
         suspiciousOnlyCheck.selectedProperty().addListener((obs, o, n) -> refreshTable());
 
-        container.getChildren().addAll(new VBox(4, title, subtitle), filterBar, split);
+        container.getChildren().addAll(new VBox(3, title, subtitle), filterBar, split);
         return container;
+    }
+
+    private VBox fieldRow(String label, Label value) {
+        Label k = new Label(label);
+        k.getStyleClass().add("muted-label");
+        return new VBox(2, k, value);
+    }
+
+    private TableCell<NetworkEvent, String> monoCell() {
+        return new TableCell<>() {
+            @Override
+            protected void updateItem(String item, boolean empty) {
+                super.updateItem(item, empty);
+                setText(empty ? null : item);
+                if (!empty && !getStyleClass().contains("mono-text")) {
+                    getStyleClass().add("mono-text");
+                }
+            }
+        };
+    }
+
+    private String formatBytes(long bytes) {
+        if (bytes >= 1_048_576) return String.format("%.1f MB", bytes / 1_048_576.0);
+        if (bytes >= 1024) return String.format("%.1f KB", bytes / 1024.0);
+        return bytes + " B";
     }
 
     private void refreshTable() {
@@ -175,7 +251,7 @@ public class LiveMonitorController implements DashboardPage {
         List<NetworkEvent> recent = service.getRecentEvents(300);
         List<NetworkEvent> filtered = recent.stream()
                 .filter(e -> !onlySuspicious || e.isSuspicious())
-                .filter(e -> selectedType == null || "All Types".equals(selectedType) || "ALL TYPES".equals(selectedType) || e.getEventType().name().equals(selectedType))
+                .filter(e -> selectedType == null || "All Types".equals(selectedType) || e.getEventType().name().equals(selectedType))
                 .filter(e -> query.isEmpty()
                         || e.getSourceIp().toLowerCase(Locale.ROOT).contains(query)
                         || e.getDestinationIp().toLowerCase(Locale.ROOT).contains(query)
@@ -184,7 +260,7 @@ public class LiveMonitorController implements DashboardPage {
                 .toList();
 
         tableData.setAll(filtered);
-        countLabel.setText("Showing " + filtered.size() + " recent events");
+        countLabel.setText(filtered.size() + " events");
     }
 
     @Override
