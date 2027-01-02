@@ -29,12 +29,6 @@ import java.util.stream.Stream;
  * - JAVA- Streams_part2.pdf: flatMap, skip, peek, ifPresent, reduce (numeric & object summary),
  *   findFirst, findAny, allMatch, anyMatch, noneMatch, groupingBy + averagingDouble/counting
  */
-/**
- * Stream analytics, functional interfaces, and lambda-based sorting.
- * Applies course concepts:
- * - JAVA- Lambda.pdf: @FunctionalInterface, lambda filters, Comparator lambda list.sort((a,b) -> ...)
- * - JAVA- Chap1_List.pdf: ArrayList, LinkedHashMap, Map aggregations
- */
 public class StreamAnalyticsService {
 
     /**
@@ -52,48 +46,6 @@ public class StreamAnalyticsService {
                     this.totalBytes + other.totalBytes
             );
         }
-    }
-
-    @FunctionalInterface
-    public interface EventFilter {
-        boolean test(NetworkEvent event);
-    }
-
-    @FunctionalInterface
-    public interface RiskMetric {
-        double compute(NetworkEvent event);
-    }
-
-    public List<NetworkEvent> filterEvents(List<NetworkEvent> events, EventFilter filter) {
-        ArrayList<NetworkEvent> result = new ArrayList<>();
-        if (events == null || filter == null) {
-            return result;
-        }
-        for (NetworkEvent event : events) {
-            if (filter.test(event)) {
-                result.add(event);
-            }
-        }
-        return result;
-    }
-
-    /**
-     * Sorts events from highest risk to lowest using a Comparator lambda
-     * (course: JAVA- Lambda.pdf p.29).
-     */
-    public List<NetworkEvent> sortByRiskDescending(List<NetworkEvent> events) {
-        ArrayList<NetworkEvent> sorted = new ArrayList<>(events != null ? events : List.of());
-        sorted.sort((a, b) -> Integer.compare(b.getRiskScore(), a.getRiskScore()));
-        return sorted;
-    }
-
-    public double computeTotalMetric(List<NetworkEvent> events, RiskMetric metric) {
-        if (events == null || metric == null) {
-            return 0.0;
-        }
-        return events.stream()
-                .mapToDouble(metric::compute)
-                .sum();
     }
 
     @FunctionalInterface
