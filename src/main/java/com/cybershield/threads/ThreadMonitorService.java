@@ -1,4 +1,4 @@
-package com.cybershield.concurrency;
+package com.cybershield.threads;
 
 import com.cybershield.model.SystemHealthSnapshot;
 import com.cybershield.model.SystemMetricsSnapshot;
@@ -10,9 +10,18 @@ import java.lang.management.MemoryMXBean;
 import java.lang.management.OperatingSystemMXBean;
 import java.lang.management.ThreadMXBean;
 import java.util.Comparator;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
 
+/**
+ * Monitors live JVM & CyberShield threads, lifecycle states, and deadlock detection.
+ * Applies course concepts (JAVA- Threads - Part3.pdf):
+ * - Thread lifecycle states via getState(): NEW, RUNNABLE, BLOCKED, WAITING, TIMED_WAITING, TERMINATED
+ * - Deadlock detection via ThreadMXBean.findDeadlockedThreads()
+ */
 public class ThreadMonitorService {
 
     public List<ThreadMetrics> captureThreadSnapshot() {
@@ -59,6 +68,28 @@ public class ThreadMonitorService {
         ThreadMXBean bean = ManagementFactory.getThreadMXBean();
         long[] deadlocked = bean.findDeadlockedThreads();
         return deadlocked != null ? deadlocked.length : 0;
+    }
+
+    /**
+     * Counts live threads grouped by Thread.State (NEW, RUNNABLE, BLOCKED, WAITING,
+     * TIMED_WAITING, TERMINATED) using EnumMap + Stream groupingBy.
+     */
+    public Map<Thread.State, Long> countThreadsByState() {
+        Map<Thread.State, Long> counts = new EnumMap<>(Thread.State.class);
+        for (Thread.State s : Thread.State.values()) {
+            counts.put(s, 0L);
+        }
+        Map<Thread.State, Long> observed = Thread.getAllStackTraces().keySet().stream()
+                .collect(Collectors.groupingBy(Thread::getState, Collectors.counting()));
+        counts.putAll(observed);
+        return counts;
+    }
+
+    public String formatThreadLifecycleSummary() {
+        Map<Thread.State, Long> counts = countThreadsByState();
+        return counts.entrySet().stream()
+                .map(e -> e.getKey().name() + "=" + e.getValue())
+                .collect(Collectors.joining(" | "));
     }
 
     public SystemHealthSnapshot captureSystemHealth(

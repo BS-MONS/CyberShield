@@ -1,8 +1,8 @@
 package com.cybershield;
 
 import com.cybershield.analytics.PerformanceLabService;
-import com.cybershield.concurrency.BoundedEventQueue;
-import com.cybershield.concurrency.ThreadPoolManager;
+import com.cybershield.threads.BoundedEventQueue;
+import com.cybershield.threads.ThreadPoolManager;
 import com.cybershield.config.SecurityConfig;
 import com.cybershield.detection.DetectionResult;
 import com.cybershield.detection.IpActivityState;

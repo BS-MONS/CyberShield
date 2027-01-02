@@ -129,10 +129,10 @@ public class ThreatManagementController implements DashboardPage {
         HBox summaryStrip = new HBox();
         summaryStrip.getStyleClass().add("summary-strip");
         summaryStrip.getChildren().addAll(
-                summaryCell("Active threats", activeCountLbl, "#D4A45A", false),
-                summaryCell("Critical threats", criticalCountLbl, "#E16C75", false),
-                summaryCell("Under investigation", investigatingCountLbl, "#6885E8", false),
-                summaryCell("Blocked IPs", blockedCountLbl, "#4DAA87", true)
+                summaryCell("Active threats", activeCountLbl, "#F59E0B", false),
+                summaryCell("Critical threats", criticalCountLbl, "#EF4444", false),
+                summaryCell("Under investigation", investigatingCountLbl, "#38BDF8", false),
+                summaryCell("Blocked IPs", blockedCountLbl, "#10B981", true)
         );
         for (Node n : summaryStrip.getChildren()) {
             HBox.setHgrow(n, Priority.ALWAYS);
@@ -216,7 +216,7 @@ public class ThreatManagementController implements DashboardPage {
         HBox top = new HBox(6, dot, lbl);
         top.setAlignment(Pos.CENTER_LEFT);
 
-        valueLabel.setStyle("-fx-font-size: 20px; -fx-font-weight: 600;");
+        valueLabel.getStyleClass().add("summary-value");
         VBox cell = new VBox(4, top, valueLabel);
         cell.getStyleClass().add(last ? "metric-cell-last" : "metric-cell");
         return cell;
@@ -265,9 +265,9 @@ public class ThreatManagementController implements DashboardPage {
                     setText(null);
                 } else {
                     String color = switch (item) {
-                        case "CRITICAL", "HIGH" -> "#E16C75";
-                        case "MEDIUM" -> "#D4A45A";
-                        default -> "#4DAA87";
+                        case "CRITICAL", "HIGH" -> "#EF4444";
+                        case "MEDIUM" -> "#F59E0B";
+                        default -> "#10B981";
                     };
                     Circle dot = new Circle(4, Color.web(color));
                     Label txt = new Label(item.charAt(0) + item.substring(1).toLowerCase(Locale.ROOT));
@@ -434,7 +434,7 @@ public class ThreatManagementController implements DashboardPage {
         HBox top = new HBox(8, headerLbl, sp, closeBtn);
         top.setAlignment(Pos.CENTER_LEFT);
 
-        inspTitle.setStyle("-fx-font-size: 15px; -fx-font-weight: 600;");
+        inspTitle.getStyleClass().add("inspector-title");
         inspTitle.setWrapText(true);
         inspMeta.getStyleClass().add("secondary-label");
         inspIp.getStyleClass().add("mono-text");

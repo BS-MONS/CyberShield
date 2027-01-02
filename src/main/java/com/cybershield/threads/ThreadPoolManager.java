@@ -1,9 +1,10 @@
-package com.cybershield.concurrency;
+package com.cybershield.threads;
 
 import java.util.Collection;
 import java.util.List;
 import java.util.concurrent.Callable;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
@@ -14,6 +15,14 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Supplier;
 
+/**
+ * Manages reusable ExecutorService thread pools for CyberShield.
+ * Applies course concepts (JAVA- Threads - Part2.pdf):
+ * - Executors.newFixedThreadPool with named ThreadFactory
+ * - execute(Runnable), submit(Runnable), submit(Callable<T>), Future.isDone()/get()
+ * - invokeAll(Collection<Callable<T>>) and invokeAny(Collection<Callable<T>>)
+ * - Graceful shutdown() / awaitTermination() / shutdownNow()
+ */
 public class ThreadPoolManager {
 
     private volatile ExecutorService workerPool;
@@ -46,8 +55,36 @@ public class ThreadPoolManager {
         };
     }
 
+    /**
+     * Fire-and-forget worker execution using ExecutorService.execute(Runnable)
+     * (course: JAVA- Threads - Part2.pdf p.10).
+     */
+    public void executeWorker(Runnable task) {
+        workerPool.execute(() -> {
+            try {
+                task.run();
+            } finally {
+                completedTasks.incrementAndGet();
+            }
+        });
+    }
+
     public Future<?> submitWorker(Runnable task) {
         return workerPool.submit(() -> {
+            try {
+                task.run();
+            } finally {
+                completedTasks.incrementAndGet();
+            }
+        });
+    }
+
+    /**
+     * Submits a Runnable and returns a Future for tracking completion via isDone()/get()
+     * (course: JAVA- Threads - Part2.pdf p.13-14).
+     */
+    public Future<?> submitRunnableFuture(Runnable task) {
+        return callablePool.submit(() -> {
             try {
                 task.run();
             } finally {
@@ -66,10 +103,25 @@ public class ThreadPoolManager {
         });
     }
 
+    /**
+     * Executes all Callables and returns all Futures once completed
+     * (course: JAVA- Threads - Part2.pdf p.21).
+     */
     public <T> List<Future<T>> invokeAllCallables(Collection<? extends Callable<T>> tasks) throws InterruptedException {
         List<Future<T>> futures = callablePool.invokeAll(tasks);
         completedTasks.addAndGet(tasks.size());
         return futures;
+    }
+
+    /**
+     * Returns the result of the first Callable that completes successfully
+     * (course: JAVA- Threads - Part2.pdf p.19-20).
+     */
+    public <T> T invokeAnyCallable(Collection<? extends Callable<T>> tasks)
+            throws InterruptedException, ExecutionException {
+        T result = callablePool.invokeAny(tasks);
+        completedTasks.incrementAndGet();
+        return result;
     }
 
     public CompletableFuture<Void> runAsyncIo(Runnable task) {

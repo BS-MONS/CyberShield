@@ -82,6 +82,7 @@ public class MainApp extends Application {
     private Circle headerStatusDot;
     private FadeTransition pulseTransition;
     private Button notifBtn;
+    private Button themeBtn;
     private Label toastLabel;
     private String lastNotifiedAlertId = null;
 
@@ -200,8 +201,8 @@ public class MainApp extends Application {
 
     private HBox buildTopBar() {
         Label brand = new Label("CyberShield");
-        brand.setStyle("-fx-font-size: 16px; -fx-font-weight: 700; -fx-text-fill: #FFFFFF;");
-        HBox brandBox = new HBox(8, UiIcons.brandMark(20), brand);
+        brand.getStyleClass().add("brand-wordmark");
+        HBox brandBox = new HBox(8, UiIcons.brandMark(21), brand);
         brandBox.setAlignment(Pos.CENTER_LEFT);
 
         HBox navStrip = new HBox(6);
@@ -215,7 +216,7 @@ public class MainApp extends Application {
             navStrip.getChildren().add(btn);
         }
 
-        headerStatusDot = new Circle(4, Color.web("#8E98BD"));
+        headerStatusDot = new Circle(4, Color.web("#64748B"));
         pulseTransition = new FadeTransition(Duration.millis(900), headerStatusDot);
         pulseTransition.setFromValue(1.0);
         pulseTransition.setToValue(0.35);
@@ -229,6 +230,10 @@ public class MainApp extends Application {
         notifBtn.setGraphic(UiIcons.bell());
         notifBtn.getStyleClass().add("icon-btn");
         notifBtn.setOnAction(e -> switchPage("Reports"));
+
+        themeBtn = new Button();
+        themeBtn.getStyleClass().add("btn-secondary");
+        themeBtn.setOnAction(e -> toggleTheme());
 
         MenuButton moreMenu = new MenuButton();
         moreMenu.setGraphic(UiIcons.settings());
@@ -244,7 +249,7 @@ public class MainApp extends Application {
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
 
-        HBox header = new HBox(16, brandBox, navStrip, spacer, headerStatusDot, headerStatusLabel, notifBtn, moreMenu);
+        HBox header = new HBox(14, brandBox, navStrip, spacer, headerStatusDot, headerStatusLabel, themeBtn, notifBtn, moreMenu);
         header.setAlignment(Pos.CENTER_LEFT);
         header.getStyleClass().add("global-header");
         return header;
@@ -301,6 +306,9 @@ public class MainApp extends Application {
         if (url != null) {
             scene.getStylesheets().setAll(url.toExternalForm());
         }
+        if (themeBtn != null) {
+            themeBtn.setText(dark ? "Light" : "Dark");
+        }
     }
 
     private void updateStatusIndicators(SimulationState state, long unreadNotifications) {
@@ -308,22 +316,22 @@ public class MainApp extends Application {
         headerStatusLabel.getStyleClass().removeAll("status-running", "status-paused", "status-stopped");
         switch (state) {
             case RUNNING -> {
-                headerStatusLabel.setText("Running");
+                headerStatusLabel.setText("SHIELD ON");
                 headerStatusLabel.getStyleClass().add("status-running");
-                headerStatusDot.setFill(Color.web("#10B981"));
+                headerStatusDot.setFill(Color.web("#38BDF8"));
                 if (pulseTransition.getStatus() != Animation.Status.RUNNING) pulseTransition.play();
             }
             case PAUSED -> {
-                headerStatusLabel.setText("Paused");
+                headerStatusLabel.setText("PAUSED");
                 headerStatusLabel.getStyleClass().add("status-paused");
                 headerStatusDot.setFill(Color.web("#F59E0B"));
                 pulseTransition.stop();
                 headerStatusDot.setOpacity(1.0);
             }
             case STOPPED -> {
-                headerStatusLabel.setText("Stopped");
+                headerStatusLabel.setText("IDLE");
                 headerStatusLabel.getStyleClass().add("status-stopped");
-                headerStatusDot.setFill(Color.web("#8E98BD"));
+                headerStatusDot.setFill(Color.web("#737373"));
                 pulseTransition.stop();
                 headerStatusDot.setOpacity(1.0);
             }
@@ -348,16 +356,19 @@ public class MainApp extends Application {
     private Stage showSplashScreen() {
         Stage splash = new Stage(StageStyle.UNDECORATED);
         Label title = new Label("CyberShield");
-        title.setStyle("-fx-font-size: 20px; -fx-font-weight: 700; -fx-text-fill: #FFFFFF;");
+        title.getStyleClass().add("splash-title");
         Label sub = new Label("Starting engine and loading workspace...");
-        sub.setStyle("-fx-font-size: 12px; -fx-text-fill: #8E98BD;");
+        sub.getStyleClass().add("splash-subtitle");
         ProgressBar bar = new ProgressBar();
         bar.setPrefWidth(260);
 
-        VBox box = new VBox(12, UiIcons.brandMark(32), title, sub, bar);
+        VBox box = new VBox(12, UiIcons.brandMark(34), title, sub, bar);
         box.setAlignment(Pos.CENTER);
-        box.setStyle("-fx-background-color: #1B1F38; -fx-border-color: #323961; -fx-border-width: 1; -fx-padding: 28;");
-        splash.setScene(new Scene(box, 420, 240));
+        box.getStyleClass().add("splash-box");
+        Scene splashScene = new Scene(box, 420, 240);
+        var darkCss = getClass().getResource("/styles/cybershield-dark.css");
+        if (darkCss != null) splashScene.getStylesheets().add(darkCss.toExternalForm());
+        splash.setScene(splashScene);
         splash.show();
         return splash;
     }
