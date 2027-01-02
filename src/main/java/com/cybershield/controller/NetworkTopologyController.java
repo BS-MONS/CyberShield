@@ -128,7 +128,7 @@ public class NetworkTopologyController implements DashboardPage {
         HBox inspTop = new HBox(8, inspHeader, isp, closeBtn);
         inspTop.setAlignment(Pos.CENTER_LEFT);
 
-        inspTitle.setStyle("-fx-font-size: 15px; -fx-font-weight: 600;");
+        inspTitle.getStyleClass().add("inspector-title");
         inspMeta.getStyleClass().add("mono-text");
         inspStats.setWrapText(true);
         inspStats.getStyleClass().add("secondary-label");
@@ -277,14 +277,14 @@ public class NetworkTopologyController implements DashboardPage {
         double h = canvas.getHeight();
         boolean dark = service.getConfig().isDarkTheme();
 
-        gc.setFill(Color.web(dark ? "#141517" : "#FAFBFD"));
+        gc.setFill(Color.web(dark ? "#070707" : "#F5F5F5"));
         gc.fillRect(0, 0, w, h);
 
         gc.save();
         gc.translate(panX, panY);
         gc.scale(zoom, zoom);
 
-        gc.setStroke(Color.web(dark ? "#1E2024" : "#ECEFF3"));
+        gc.setStroke(Color.web(dark ? "#1F1F1F" : "#E5E5E5"));
         gc.setLineWidth(1);
         for (double gx = -400; gx < w + 400; gx += 48) gc.strokeLine(gx, -400, gx, h + 400);
         for (double gy = -400; gy < h + 400; gy += 48) gc.strokeLine(-400, gy, w + 400, gy);
@@ -294,15 +294,15 @@ public class NetworkTopologyController implements DashboardPage {
             double[] dst = nodePositions.get(edge.destinationIp());
             if (src == null || dst == null) continue;
 
-            Color edgeColor = edge.suspicious() ? Color.web("#E16C75", 0.55) : Color.web("#6885E8", 0.30);
+            Color edgeColor = edge.suspicious() ? Color.web("#EF4444", 0.80) : Color.web(dark ? "#38BDF8" : "#0284C7", 0.42);
             gc.setStroke(edgeColor);
-            gc.setLineWidth(edge.suspicious() ? 1.4 : 1.0);
+            gc.setLineWidth(edge.suspicious() ? 1.5 : 1.0);
             gc.strokeLine(src[0], src[1], dst[0], dst[1]);
 
             double px = src[0] + (dst[0] - src[0]) * animPhase;
             double py = src[1] + (dst[1] - src[1]) * animPhase;
-            gc.setFill(edge.suspicious() ? Color.web("#E16C75") : Color.web("#6885E8"));
-            gc.fillOval(px - 2, py - 2, 4, 4);
+            gc.setFill(edge.suspicious() ? Color.web("#EF4444") : Color.web(dark ? "#38BDF8" : "#0284C7"));
+            gc.fillOval(px - 2.2, py - 2.2, 4.4, 4.4);
         }
 
         gc.setFont(Font.font("Consolas", 11));
@@ -314,21 +314,21 @@ public class NetworkTopologyController implements DashboardPage {
             double y = pos[1];
 
             Color stroke = switch (node.nodeType()) {
-                case SERVER -> Color.web("#6885E8");
-                case WORKSTATION -> Color.web("#4DAA87");
-                case THREAT_SOURCE -> Color.web("#D4A45A");
+                case SERVER -> Color.web(dark ? "#38BDF8" : "#0284C7");
+                case WORKSTATION -> Color.web("#10B981");
+                case THREAT_SOURCE -> Color.web("#F59E0B");
             };
-            if (node.blocked()) stroke = Color.web("#E16C75");
+            if (node.blocked()) stroke = Color.web("#EF4444");
 
             if (node.ipAddress().equals(selectedIp)) {
-                gc.setStroke(Color.web("#6885E8"));
+                gc.setStroke(Color.web("#EF4444"));
                 gc.setLineWidth(2);
                 gc.strokeRoundRect(x - 16, y - 16, 32, 32, 8, 8);
             }
 
-            gc.setFill(Color.web(dark ? "#202226" : "#FFFFFF"));
+            gc.setFill(Color.web(dark ? "#141414" : "#FFFFFF"));
             gc.setStroke(stroke);
-            gc.setLineWidth(1.6);
+            gc.setLineWidth(1.8);
             if (node.nodeType() == TopologyNode.NodeType.SERVER) {
                 gc.fillRoundRect(x - 12, y - 12, 24, 24, 5, 5);
                 gc.strokeRoundRect(x - 12, y - 12, 24, 24, 5, 5);
@@ -337,9 +337,9 @@ public class NetworkTopologyController implements DashboardPage {
                 gc.strokeOval(x - 11, y - 11, 22, 22);
             }
 
-            gc.setFill(Color.web(dark ? "#F2F3F5" : "#181B20"));
+            gc.setFill(Color.web(dark ? "#F5F5F5" : "#171717"));
             gc.fillText(node.label(), x - 24, y + 24);
-            gc.setFill(Color.web(dark ? "#737984" : "#8C93A0"));
+            gc.setFill(Color.web(dark ? "#737373" : "#737373"));
             gc.fillText(node.ipAddress(), x - 34, y + 36);
         }
         gc.restore();

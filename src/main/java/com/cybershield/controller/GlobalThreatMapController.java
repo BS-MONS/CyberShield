@@ -85,15 +85,16 @@ public class GlobalThreatMapController implements DashboardPage {
         double w = mapCanvas.getWidth();
         double h = mapCanvas.getHeight();
 
-        gc.setFill(Color.web("#060b16"));
+        boolean dark = service.getConfig().isDarkTheme();
+        gc.setFill(Color.web(dark ? "#070707" : "#F5F5F5"));
         gc.fillRect(0, 0, w, h);
 
-gc.setStroke(Color.web("#13203b"));
+        gc.setStroke(Color.web(dark ? "#1F1F1F" : "#E5E5E5"));
         gc.setLineWidth(1);
         for (double x = 0; x < w; x += 60) gc.strokeLine(x, 0, x, h);
         for (double y = 0; y < h; y += 60) gc.strokeLine(0, y, w, y);
 
-gc.setFill(Color.web("#172542"));
+        gc.setFill(Color.web(dark ? "#1F1414" : "#D4D4D4"));
         gc.fillRoundRect(w * 0.12, h * 0.16, w * 0.18, h * 0.25, 20, 20); 
         gc.fillRoundRect(w * 0.26, h * 0.48, w * 0.12, h * 0.30, 18, 18); 
         gc.fillRoundRect(w * 0.44, h * 0.14, w * 0.14, h * 0.18, 16, 16); 
@@ -122,30 +123,30 @@ gc.setFill(Color.web("#172542"));
                 continue;
             }
 
-            Color arcColor = ev.isSuspicious() ? Color.web("#ef4444", 0.65) : Color.web("#10b981", 0.35);
+            Color arcColor = ev.isSuspicious() ? Color.web("#EF4444", 0.85) : Color.web("#38BDF8", 0.44);
             gc.setStroke(arcColor);
-            gc.setLineWidth(ev.isSuspicious() ? 2.0 : 1.0);
+            gc.setLineWidth(ev.isSuspicious() ? 2.0 : 1.1);
             gc.strokeLine(sx, sy, hqX, hqY);
 
             double px = sx + (hqX - sx) * pulse;
             double py = sy + (hqY - sy) * pulse;
-            gc.setFill(ev.isSuspicious() ? Color.web("#fca5a5") : Color.web("#6ee7b7"));
+            gc.setFill(ev.isSuspicious() ? Color.web("#FF2A2A") : Color.web("#7DD3FC"));
             gc.fillOval(px - 3, py - 3, 6, 6);
         }
 
-gc.setFont(Font.font("Consolas", 10));
+        gc.setFont(Font.font("Consolas", 10));
         for (GeoPoint gp : GeoLocationUtil.getAllSimulatedRegions()) {
             double gx = gp.normX() * w;
             double gy = gp.normY() * h;
-            gc.setFill(Color.web("#f59e0b"));
+            gc.setFill(Color.web("#F59E0B"));
             gc.fillOval(gx - 5, gy - 5, 10, 10);
-            gc.setFill(Color.web("#cbd5e1"));
+            gc.setFill(Color.web(dark ? "#D4D4D4" : "#262626"));
             gc.fillText(gp.countryCode(), gx + 7, gy + 4);
         }
 
-gc.setFill(Color.web("#5278D8"));
+        gc.setFill(Color.web(dark ? "#38BDF8" : "#0284C7"));
         gc.fillOval(hqX - 8, hqY - 8, 16, 16);
-        gc.setFill(Color.web("#f8fafc"));
+        gc.setFill(Color.web(dark ? "#FFFFFF" : "#171717"));
         gc.fillText("HQ-DC", hqX + 10, hqY + 4);
     }
 

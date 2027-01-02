@@ -6,10 +6,15 @@ import com.cybershield.model.SystemMetricsSnapshot;
 import com.cybershield.model.TopologyNode;
 import com.cybershield.service.CyberShieldService;
 import com.cybershield.util.TimeUtils;
+import com.cybershield.view.CyberCore3DView;
 import com.cybershield.view.UiIcons;
+import javafx.animation.AnimationTimer;
+import javafx.animation.ScaleTransition;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
+import javafx.scene.canvas.Canvas;
+import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.chart.AreaChart;
 import javafx.scene.chart.CategoryAxis;
 import javafx.scene.chart.NumberAxis;
@@ -22,12 +27,18 @@ import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
+import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
+import javafx.scene.shape.Rectangle;
+import javafx.scene.text.Font;
+import javafx.scene.transform.Rotate;
+import javafx.util.Duration;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Random;
 
 public class OverviewController implements DashboardPage {
 
@@ -52,6 +63,7 @@ public class OverviewController implements DashboardPage {
 
     private final Label heroEventsLbl = new Label("0");
     private final Label heroRateLbl = new Label("0.0/s");
+    private CyberCore3DView cyberCore3D;
 
     private final GridPane hostGrid = new GridPane();
     private final VBox statRowsBox = new VBox(10);
@@ -101,10 +113,12 @@ public class OverviewController implements DashboardPage {
         suspiciousSeries.setName("Threats");
         miniChart.getData().addAll(totalSeries, suspiciousSeries);
 
-        rateBadgeLbl.setStyle("-fx-font-size: 16px; -fx-font-weight: 700; -fx-text-fill: #FFFFFF;");
+        rateBadgeLbl.getStyleClass().add("metric-highlight");
         Region sp = new Region();
         HBox.setHgrow(sp, Priority.ALWAYS);
-        HBox chartTop = new HBox(new Label("Live Rate"), sp, rateBadgeLbl);
+        Label liveRateTitle = new Label("Live Rate");
+        liveRateTitle.getStyleClass().add("card-title-bold");
+        HBox chartTop = new HBox(liveRateTitle, sp, rateBadgeLbl);
         chartTop.setAlignment(Pos.CENTER_LEFT);
         VBox chartCard = new VBox(6, chartTop, miniChart);
         chartCard.getStyleClass().add("card");
@@ -126,10 +140,12 @@ public class OverviewController implements DashboardPage {
         stopBtn.getStyleClass().add("btn-danger");
         stopBtn.setOnAction(e -> service.stopSimulation());
 
-        simStateLbl.setStyle("-fx-font-size: 14px; -fx-font-weight: 700; -fx-text-fill: #FFFFFF;");
+        simStateLbl.getStyleClass().add("section-title");
         queueLbl.getStyleClass().add("secondary-label");
         HBox simBtns = new HBox(6, startBtn, pauseBtn, stopBtn);
-        VBox simCard = new VBox(8, new Label("Engine Control"), simStateLbl, queueLbl, simBtns);
+        Label engTitle = new Label("Engine Control");
+        engTitle.getStyleClass().add("card-title-bold");
+        VBox simCard = new VBox(8, engTitle, simStateLbl, queueLbl, simBtns);
         simCard.getStyleClass().add("card");
 
         Label hostsTitle = new Label("Monitored Hosts");
@@ -146,38 +162,57 @@ public class OverviewController implements DashboardPage {
         center.setPadding(new Insets(18, 22, 22, 22));
         center.setFillWidth(true);
 
-        Label heroTitle = new Label("CyberShield");
+        Label heroTitle = new Label("// CYBERSHIELD");
         heroTitle.getStyleClass().add("page-title");
-        Label heroSub = new Label("Real-time threat detection & concurrent engine");
+        Label heroSub = new Label("> RED-OPS INTRUSION DEFENSE • drag 3D shield core");
         heroSub.getStyleClass().add("page-subtitle");
 
-        heroEventsLbl.setStyle("-fx-font-size: 22px; -fx-font-weight: 700; -fx-text-fill: #FFFFFF;");
+        heroEventsLbl.getStyleClass().add("hero-stat-value");
         heroRateLbl.getStyleClass().add("pill-badge-blue");
-        Button burstBtn = new Button("Inject 10k");
+        Button burstBtn = new Button("INJECT_10K");
         burstBtn.getStyleClass().add("btn-primary");
         burstBtn.setOnAction(e -> service.generateBurstEvents(10_000));
 
+        Label eventsCap = new Label("PACKETS_CAPTURED");
+        eventsCap.getStyleClass().add("muted-label");
+
+        HBox heroActions = new HBox(12, new VBox(1, eventsCap, heroEventsLbl), heroRateLbl, burstBtn);
+        heroActions.setAlignment(Pos.CENTER_LEFT);
+
+        VBox heroInfo = new VBox(10,
+                new HBox(10, UiIcons.brandMark(26), new VBox(2, heroTitle, heroSub)),
+                heroActions);
+        heroInfo.setAlignment(Pos.CENTER_LEFT);
+
+        cyberCore3D = new CyberCore3DView(178, 138);
+
         Region sp = new Region();
         HBox.setHgrow(sp, Priority.ALWAYS);
-        HBox heroBar = new HBox(14,
-                UiIcons.brandMark(32),
-                new VBox(2, heroTitle, heroSub),
-                sp,
-                new VBox(2, new Label("Events"), heroEventsLbl),
-                heroRateLbl,
-                burstBtn);
-        heroBar.setAlignment(Pos.CENTER_LEFT);
-        heroBar.getStyleClass().add("card");
+        HBox heroContent = new HBox(16, heroInfo, sp, cyberCore3D);
+        heroContent.setAlignment(Pos.CENTER_LEFT);
 
-        VBox blueCard = featureCard("Network Traffic", blueValueLbl, blueSubLbl, "feature-card-blue");
-        VBox purpleCard = featureCard("AI & Detection", purpleValueLbl, purpleSubLbl, "feature-card-purple");
-        VBox coralCard = featureCard("Active Threats", coralValueLbl, coralSubLbl, "feature-card-coral");
+        Canvas matrixBg = buildMatrixRainCanvas();
+        matrixBg.setManaged(false);
+        StackPane heroDeck = new StackPane(matrixBg, heroContent);
+        heroDeck.getStyleClass().add("hero-deck-card");
+        matrixBg.widthProperty().bind(heroDeck.widthProperty());
+        matrixBg.heightProperty().bind(heroDeck.heightProperty());
+        Rectangle clip = new Rectangle();
+        clip.setArcWidth(22);
+        clip.setArcHeight(22);
+        clip.widthProperty().bind(heroDeck.widthProperty());
+        clip.heightProperty().bind(heroDeck.heightProperty());
+        heroDeck.setClip(clip);
+
+        VBox blueCard = featureCard("PACKET_STREAM", blueValueLbl, blueSubLbl, "feature-card-blue");
+        VBox purpleCard = featureCard("NEURAL_RECON", purpleValueLbl, purpleSubLbl, "feature-card-purple");
+        VBox coralCard = featureCard("BREACH_ALERTS", coralValueLbl, coralSubLbl, "feature-card-coral");
         HBox featureRow = new HBox(14, blueCard, purpleCard, coralCard);
         for (Node n : featureRow.getChildren()) {
             HBox.setHgrow(n, Priority.ALWAYS);
         }
 
-        Label statTitle = new Label("Recent Threat Activity");
+        Label statTitle = new Label("> LIVE_THREAT_LOG");
         statTitle.getStyleClass().add("section-title");
 
         ScrollPane rowsScroll = new ScrollPane(statRowsBox);
@@ -185,8 +220,66 @@ public class OverviewController implements DashboardPage {
         rowsScroll.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
         VBox.setVgrow(rowsScroll, Priority.ALWAYS);
 
-        center.getChildren().addAll(heroBar, featureRow, statTitle, rowsScroll);
+        center.getChildren().addAll(heroDeck, featureRow, statTitle, rowsScroll);
         return center;
+    }
+
+    private Canvas buildMatrixRainCanvas() {
+        Canvas canvas = new Canvas(680, 166);
+        canvas.setMouseTransparent(true);
+        Random rng = new Random();
+        String chars = "01ABCDEF#$*";
+        int cols = 42;
+        double[] drops = new double[cols];
+        for (int i = 0; i < cols; i++) {
+            drops[i] = rng.nextDouble() * 14.0;
+        }
+        GraphicsContext gc = canvas.getGraphicsContext2D();
+        Font mono = Font.font("Consolas", 11);
+
+        new AnimationTimer() {
+            private long last = 0;
+
+            @Override
+            public void handle(long now) {
+                if (now - last < 85_000_000L) return;
+                last = now;
+                double w = canvas.getWidth();
+                double h = canvas.getHeight();
+                if (w <= 0 || h <= 0) return;
+
+                boolean dark = service.getConfig().isDarkTheme();
+                gc.clearRect(0, 0, w, h);
+                gc.setFont(mono);
+                double step = w / cols;
+                for (int i = 0; i < cols; i++) {
+                    double x = i * step + 4;
+                    double y = drops[i] * 13.0;
+                    for (int t = 0; t < 4; t++) {
+                        double ty = y - t * 13.0;
+                        if (ty < 0 || ty > h + 12) continue;
+                        double alpha = dark ? (0.20 - t * 0.045) : (0.14 - t * 0.03);
+                        boolean cyanCol = (i % 4 == 0);
+                        if (dark) {
+                            gc.setFill(cyanCol
+                                    ? Color.rgb(56, 189, 248, Math.max(0.02, alpha * 0.85))
+                                    : Color.rgb(220, 38, 38, Math.max(0.02, alpha)));
+                        } else {
+                            gc.setFill(cyanCol
+                                    ? Color.rgb(2, 132, 199, Math.max(0.02, alpha * 0.85))
+                                    : Color.rgb(185, 28, 28, Math.max(0.02, alpha)));
+                        }
+                        char ch = chars.charAt(rng.nextInt(chars.length()));
+                        gc.fillText(String.valueOf(ch), x, ty);
+                    }
+                    drops[i] += 0.55 + (i % 3) * 0.12;
+                    if (y - 40 > h && rng.nextDouble() > 0.72) {
+                        drops[i] = rng.nextDouble() * -4.0;
+                    }
+                }
+            }
+        }.start();
+        return canvas;
     }
 
     private VBox featureCard(String title, Label valueLbl, Label subLbl, String styleClass) {
@@ -196,7 +289,44 @@ public class OverviewController implements DashboardPage {
         subLbl.getStyleClass().add("feature-card-sub");
         VBox card = new VBox(8, t, valueLbl, subLbl);
         card.getStyleClass().add(styleClass);
+        install3DTilt(card);
         return card;
+    }
+
+    private void install3DTilt(Node card) {
+        Rotate rx = new Rotate(0, Rotate.X_AXIS);
+        Rotate ry = new Rotate(0, Rotate.Y_AXIS);
+        card.getTransforms().addAll(rx, ry);
+
+        ScaleTransition liftUp = new ScaleTransition(Duration.millis(140), card);
+        liftUp.setToX(1.028);
+        liftUp.setToY(1.028);
+        ScaleTransition liftDown = new ScaleTransition(Duration.millis(160), card);
+        liftDown.setToX(1.0);
+        liftDown.setToY(1.0);
+
+        card.setOnMouseEntered(e -> {
+            liftDown.stop();
+            liftUp.playFromStart();
+        });
+        card.setOnMouseMoved(e -> {
+            double w = Math.max(1, card.getBoundsInLocal().getWidth());
+            double h = Math.max(1, card.getBoundsInLocal().getHeight());
+            rx.setPivotX(w / 2.0);
+            rx.setPivotY(h / 2.0);
+            ry.setPivotX(w / 2.0);
+            ry.setPivotY(h / 2.0);
+            double nx = (e.getX() / w) - 0.5;
+            double ny = (e.getY() / h) - 0.5;
+            ry.setAngle(nx * 14.0);
+            rx.setAngle(-ny * 10.0);
+        });
+        card.setOnMouseExited(e -> {
+            rx.setAngle(0);
+            ry.setAngle(0);
+            liftUp.stop();
+            liftDown.playFromStart();
+        });
     }
 
     private VBox buildRightFeed() {
@@ -265,6 +395,14 @@ public class OverviewController implements DashboardPage {
 
         heroEventsLbl.setText(String.format("%,d", snapshot.totalEvents()));
         heroRateLbl.setText(String.format("%.1f/s", snapshot.eventsPerSecond()));
+        if (cyberCore3D != null) {
+            cyberCore3D.updateState(
+                    snapshot.simulationState(),
+                    snapshot.eventsPerSecond(),
+                    snapshot.detectedThreats(),
+                    service.getConfig().isDarkTheme()
+            );
+        }
 
         SystemMetricsSnapshot sys = service.captureSystemMetrics();
         blueValueLbl.setText(formatCompact(snapshot.totalEvents()));
@@ -292,9 +430,9 @@ public class OverviewController implements DashboardPage {
         int maxHosts = Math.min(4, nodes.size());
         for (int i = 0; i < maxHosts; i++) {
             TopologyNode n = nodes.get(i);
-            Circle dot = new Circle(4, Color.web(n.blocked() ? "#FF6B7A" : "#10B981"));
+            Circle dot = new Circle(4, Color.web(n.blocked() ? "#EF4444" : "#38BDF8"));
             Label name = new Label(n.label());
-            name.setStyle("-fx-font-weight: 600; -fx-font-size: 12px;");
+            name.getStyleClass().add("host-name");
             Label ip = new Label(n.ipAddress());
             ip.getStyleClass().add("mono-text");
             Label ev = new Label(n.eventCount() + " ev");
@@ -317,13 +455,13 @@ public class OverviewController implements DashboardPage {
         } else {
             for (int i = 0; i < maxRows; i++) {
                 SecurityAlert al = alerts.get(i);
-                Circle dot = new Circle(5, Color.web(al.getRiskScore() >= 80 ? "#FF6B7A" : "#F59E0B"));
+                Circle dot = new Circle(5, Color.web(al.getRiskScore() >= 80 ? "#EF4444" : "#F59E0B"));
                 Label threat = new Label(al.getThreatType());
-                threat.setStyle("-fx-font-weight: 600;");
+                threat.getStyleClass().add("row-title");
                 Label ip = new Label(al.getSourceIp());
                 ip.getStyleClass().add("mono-text");
                 Label riskPill = new Label("Risk " + al.getRiskScore());
-                riskPill.getStyleClass().add(al.getRiskScore() >= 80 ? "pill-badge-orange" : "pill-badge-blue");
+                riskPill.getStyleClass().add(al.getRiskScore() >= 80 ? "pill-badge-red" : "pill-badge-orange");
 
                 boolean blocked = service.isIpBlocked(al.getSourceIp());
                 Button actBtn = new Button(blocked ? "Unblock" : "Block");
@@ -348,7 +486,7 @@ public class OverviewController implements DashboardPage {
             for (int i = 0; i < maxFeed; i++) {
                 SecurityAlert al = alerts.get(i);
                 Label hdr = new Label(al.getSourceIp() + "  •  " + TimeUtils.formatShort(al.getTimestamp()));
-                hdr.setStyle("-fx-font-weight: 600; -fx-font-size: 11.5px;");
+                hdr.getStyleClass().add("feed-header");
                 VBox card = new VBox(4, hdr, wrapSecondary(al.getThreatType() + " — " + al.getDescription()));
                 card.getStyleClass().add("mini-card");
                 feedBox.getChildren().add(card);

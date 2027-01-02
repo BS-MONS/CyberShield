@@ -116,7 +116,7 @@ public class SystemHealthController implements DashboardPage {
 
     private Label muted(String t) {
         Label l = new Label(t);
-        l.setStyle("-fx-text-fill: #94a3b8; -fx-font-weight: bold;");
+        l.getStyleClass().add("card-title-bold");
         return l;
     }
 

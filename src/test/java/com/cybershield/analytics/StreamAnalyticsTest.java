@@ -3,6 +3,7 @@ package com.cybershield.analytics;
 import com.cybershield.model.BenchmarkResult;
 import com.cybershield.model.EventType;
 import com.cybershield.model.NetworkEvent;
+import com.cybershield.streams.StreamAnalyticsService;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;

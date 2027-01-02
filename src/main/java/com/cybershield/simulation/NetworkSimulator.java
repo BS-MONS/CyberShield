@@ -1,7 +1,7 @@
 package com.cybershield.simulation;
 
-import com.cybershield.concurrency.BoundedEventQueue;
-import com.cybershield.concurrency.PerimeterGatekeeper;
+import com.cybershield.threads.BoundedEventQueue;
+import com.cybershield.threads.PerimeterGatekeeper;
 import com.cybershield.config.SecurityConfig;
 import com.cybershield.model.NetworkEvent;
 import com.cybershield.model.SimulationState;

@@ -1,8 +1,8 @@
 package com.cybershield.engine;
 
-import com.cybershield.concurrency.BoundedEventQueue;
-import com.cybershield.concurrency.PerimeterGatekeeper;
-import com.cybershield.concurrency.ThreadPoolManager;
+import com.cybershield.threads.BoundedEventQueue;
+import com.cybershield.threads.PerimeterGatekeeper;
+import com.cybershield.threads.ThreadPoolManager;
 import com.cybershield.config.SecurityConfig;
 import com.cybershield.detection.RiskScoringEngine;
 import com.cybershield.model.EventType;

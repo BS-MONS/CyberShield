@@ -121,7 +121,7 @@ public class LiveMonitorController implements DashboardPage {
                     setGraphic(null);
                 } else {
                     int score = item.intValue();
-                    String dotColor = score >= 80 ? "#FF6B7A" : (score >= 40 ? "#F59E0B" : "#10B981");
+                    String dotColor = score >= 80 ? "#EF4444" : (score >= 40 ? "#F59E0B" : "#38BDF8");
                     Circle dot = new Circle(4, Color.web(dotColor));
                     Label num = new Label(String.valueOf(score));
                     num.getStyleClass().add("mono-text");
