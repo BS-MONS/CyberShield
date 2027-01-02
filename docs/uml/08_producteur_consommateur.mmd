@@ -1,6 +1,8 @@
 flowchart LR
-    P1[CyberShield-Sim-1..N] --> SEM[Semaphore 16 permis + LongAdder]
-    SEM --> Q[(ArrayBlockingQueue 15,000)]
-    Q --> W1[CyberShield-Worker-1..N]
+    P1[CyberShield-Sim-1..N] --> SEM[PerimeterGatekeeper: Fair Semaphore + PhaseAlternator + LongAdder]
+    SEM --> Q[(BoundedEventQueue: ArrayBlockingQueue 15,000)]
+    Q --> W1[CyberShield-Worker-1..N / CustomTaskThreadPool]
+    W1 --> LOCK[SecureLockCoordinator: ReentrantLock + Conditions]
+    W1 --> HAND[EventHandoffChannel: synchronized + wait/notify/notifyAll]
     W1 --> IO[CyberShield-IO CompletableFuture]
     W1 --> SCHED[CyberShield-Sched ScheduledExecutorService]

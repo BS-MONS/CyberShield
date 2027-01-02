@@ -31,12 +31,46 @@ classDiagram
     }
     class StreamAnalyticsService {
         +groupEventsByType(List) Map
+        +averageRiskByEventType(List) Map
         +partitionSuspiciousEvents(List) Map
+        +getDistinctSourceIps(List) List
+        +paginateEvents(List, int, int) List
+        +traceHighRiskPipeline(List, int, List) List
+        +buildRiskSummary(List) RiskSummary
         +topPayloadTags(List, int) LinkedHashMap
         +rankTopSuspiciousIps(List, int) LinkedHashMap
+    }
+    class SecureLockCoordinator {
+        -ReentrantLock lock
+        -Condition notFull
+        -Condition notEmpty
+        +put(T)
+        +take() T
+        +executeInterruptibly(Runnable) boolean
+        +executeWithTwoLocks(...) boolean
+    }
+    class EventHandoffChannel {
+        +publish(T)
+        +receive() T
+        +awaitStartSignal()
+        +broadcastStartSignal()
+        +toggleKeySafely(ConcurrentHashMap, String, String) boolean
+    }
+    class CustomTaskThreadPool {
+        -BlockingQueue taskQueue
+        +execute(Runnable) boolean
+        +waitUntilAllTasksFinished()
+        +stop()
+    }
+    class AbstractThreatDetector {
+        <<abstract>>
+        +evaluate(...) DetectionResult
+        #clampRisk(int) int
+        +describe() String
     }
     CyberShieldService --> EventProcessingEngine
     CyberShieldService --> BoundedEventQueue
     CyberShieldService --> StreamAnalyticsService
     EventProcessingEngine --> HybridDetectionEngine
     EventProcessingEngine --> BoundedEventQueue
+    HybridDetectionEngine --> AbstractThreatDetector

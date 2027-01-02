@@ -1,6 +1,6 @@
-# Cahier des Charges Complet & Dossier de Réalisation — CyberShield v1.0.0
+# Cahier des Charges Complet & Dossier de Réalisation — CyberShield v1.1.0
 
-**Système de Détection de Cybermenaces en Temps Réel en Java 21 & JavaFX**
+**Système de Détection de Cybermenaces en Temps Réel en Java 21 & JavaFX 3D**
 
 ---
 
@@ -8,14 +8,14 @@
 
 | Élément | Détail |
 | :--- | :--- |
-| **Nom du projet** | **CyberShield** (`v1.0.0`) |
+| **Nom du projet** | **CyberShield** (`v1.1.0`) |
 | **Nature du projet** | Application desktop de surveillance réseau et détection d'intrusions (SOC simulé) |
-| **Cadre académique** | Projet d'école d'ingénieurs — **EMSI** *(Étudiant / Encadrant : `[À compléter]`)* |
-| **Langage & Runtime** | **Java 21** (95,69 % du code source : 102 fichiers `.java`, 475 870 octets ; CSS : 4,31 %) |
-| **Interface graphique** | **JavaFX 21.0.4** + **AtlantaFX 2.0.1** (`PrimerDark` / `CupertinoLight`) + Mode Terminal ANSI (`ConsoleApp`) |
+| **Cadre académique** | Projet d'école d'ingénieurs — **EMSI (4IIR — 2ème année cycle d'ingénieur)** — Haythame Amattouch *(Encadrant : `[À compléter]`)* |
+| **Langage & Runtime** | **Java 21** (105 fichiers `.java` principaux + 9 classes de tests) |
+| **Interface graphique** | **JavaFX 21.0.4** (scène 3D `CyberCore3DView` + thèmes **True Red & Carbon Black** Sombre/Clair) + **AtlantaFX 2.0.1** + Mode Terminal ANSI (`ConsoleApp`) |
 | **Base de données** | **SQLite** (`sqlite-jdbc 3.46.1.0`) |
 | **Rapports & Exports** | **Apache PDFBox 3.0.3** (PDF), CSV, JSON |
-| **Tests & Couverture** | **JUnit 5 (5.10.3)** — 30 tests automatisés — + **JaCoCo 0.8.12** |
+| **Tests & Couverture** | **JUnit 5 (5.10.3)** — **40 tests automatisés** — + **JaCoCo 0.8.12** (128 classes analysées) |
 | **Build & CI/CD** | **Apache Maven 3.9.9** (`pom.xml`) + GitHub Actions (`.github/workflows/ci.yml`) |
 | **Dépôt GitHub** | [https://github.com/BS-MONS/CyberShield](https://github.com/BS-MONS/CyberShield) |
 
@@ -39,14 +39,14 @@ Comment concevoir, en **Java pur** et sans dépendance à des API externes payan
 
 ---
 
-## 3. Comment nous avons réalisé l'ensemble du projet (Démarche en 7 phases)
+## 3. Comment nous avons réalisé l'ensemble du projet (Démarche en 8 phases)
 
-Le projet a été construit selon une démarche incrémentale rigoureuse en 7 phases, chaque phase étant validée par compilation Maven et tests JUnit 5 avant de passer à la suivante :
+Le projet a été construit selon une démarche incrémentale rigoureuse en 8 phases, chaque phase étant validée par compilation Maven et tests JUnit 5 avant de passer à la suivante :
 
 ### Phase 1 — Socle architectural, Simulation, Moteur concurrent & SQLite
 1. **Initialisation Maven (`pom.xml`)** : Configuration Java 21, JavaFX 21, SQLite JDBC, PDFBox, JUnit 5, JaCoCo et `maven-shade-plugin`.
 2. **Modèles métier (`model`)** : Création de `NetworkEvent`, `SecurityAlert`, `BlockedIpEntry`, `EventType`, `ThreatSeverity`, `DashboardSnapshot`.
-3. **Simulateur multi-threads (`simulation`, `concurrency`)** : Implémentation de `NetworkSimulator` lançant un pool de tâches `VirtualHostTask` (`Runnable`) régulées par `PerimeterGatekeeper` (`Semaphore`) et mises en pause/reprise par `synchronized` / `wait()` / `notifyAll()`.
+3. **Simulateur multi-threads (`simulation`, `threads`)** : Implémentation de `NetworkSimulator` lançant un pool de tâches `VirtualHostTask` (`Runnable`) régulées par `PerimeterGatekeeper` (`Semaphore`) et mises en pause/reprise par `synchronized` / `wait()` / `notifyAll()`.
 4. **Moteur Producteur-Consommateur (`engine`)** : Mise en place de `BoundedEventQueue` (`ArrayBlockingQueue` bornée à `15 000` événements) et d'`EventProcessingEngine` avec travailleurs consommateurs (`ExecutorService`).
 5. **Persistance SQLite (`repository`)** : Création des tables et dépôts `DatabaseManager`, `EventRepository`, `AlertRepository`, `BlockedIpRepository` utilisant des `PreparedStatement`.
 
@@ -82,7 +82,16 @@ Le projet a été construit selon une démarche incrémentale rigoureuse en 7 ph
    - *Écran blanc au démarrage* : `GlobalThreatMapController.drawMap()` appelait `cachedEvents.subList(0, 1)` sur une liste vide à chaque frame (`60 fps`), bloquant le rendu JavaFX. Corrigé par bornage `Math.min(cachedEvents.size(), ...)`.
    - *Chevauchement des labels du PieChart* : `OverviewController` remplaçait toutes les données du `PieChart` toutes les `650 ms`. Corrigé par légende inférieure + cache de signature.
    - *Support 3D / D3D* : Suppression de `prism.order=sw` dans `Launcher.java` pour conserver le pipeline matériel `D3DPipeline`.
-4. **Refonte UI/UX & Publication GitHub** : Intégration d'AtlantaFX, création d'icônes SVG (`UiIcons`), mise en place du design 3 colonnes indigo-navy (`#1B1F38` / `#252B4B`) avec cartes dégradées, onglets transparents et inspecteurs latéraux, puis publication sur GitHub (`https://github.com/BS-MONS/CyberShield`).
+4. **Refonte UI/UX & Publication GitHub** : Intégration d'AtlantaFX, création d'icônes SVG (`UiIcons`), puis publication sur GitHub (`https://github.com/BS-MONS/CyberShield`).
+
+### Phase 8 — Refonte 3D True Red & Carbon Black et Alignement Complet sur les 10 Cours Java EMSI (`v1.1.0`)
+1. **Design 3D True Red & Carbon Black** : Création de `CyberCore3DView` (JavaFX 3D `SubScene` drag-to-orbit), cartes KPI 3D inclinables à la souris, pluie hexadécimale bicolore rouge/cyan, parité Sombre/Clair (`cybershield-dark.css` / `cybershield-light.css`) et bascule rapide `Light`/`Dark` dans l'en-tête.
+2. **Séparation explicite des packages** : Déplacement de `StreamAnalyticsService` vers `com.cybershield.streams`, déplacement de `concurrency/*` vers `com.cybershield.threads` et création de `com.cybershield.exceptions`.
+3. **Intégration des 10 PDF de cours EMSI** :
+   - *Exceptions / OOP / Collections / Lambdas* : `CyberShieldException`, `DatabaseAccessException`, `InvalidQueueCapacityException`, `ThreatValidationException`, `AbstractThreatDetector`, `CollectionRegistry`, `@FunctionalInterface` et tri `Comparator`.
+   - *Streams Parts 1 & 2* : `distinct`, `skip`, `limit`, `peek`, `forEach`, `min`/`max`/`average`, `ifPresent`, `reduce` (`RiskSummary`), `findFirst`/`findAny`, `anyMatch`/`allMatch`/`noneMatch`, `groupingBy` + `averagingDouble`.
+   - *Threads Parts 1 à 4* : `CustomTaskThreadPool`, `EventHandoffChannel` (`synchronized`, `wait`/`notify`/`notifyAll`, `ConcurrentHashMap`), `SecureLockCoordinator` (`ReentrantLock(true)`, `lockInterruptibly`, double `Condition`, `tryLock`), `ThreadPoolManager` (`executeWorker`, `submitRunnableFuture`, `invokeAnyCallable`), `PerimeterGatekeeper` (permis multiples, `executeWithPermit`, `PhaseAlternator`) et `ThreadMonitorService` (états `Thread.State`).
+4. **Validation CI & Profil GitHub** : Correction de déclarations dupliquées dans `StreamAnalyticsService`, ajout de `CourseConceptsTest` et `ThreadsAndStreamsCourseTest` (**40/40 tests**), fusion de la PR #1 dans `main` (`4b40cc2`) avec CI verte (Ubuntu & Windows), et mise à jour du profil GitHub (`BS-MONS/BS-MONS`).
 
 ---
 
@@ -113,10 +122,11 @@ Le projet a été construit selon une démarche incrémentale rigoureuse en 7 ph
   - `security_alerts` : `id`, `timestamp`, `source_ip`, `threat_type`, `severity`, `risk_score`, `description`, `related_events`, `blocked`.
   - `blocked_ips` : `ip_address`, `reason`, `blocked_at`, `expires_at`, `risk_score`, `auto_blocked`.
 
-### F5. Interfaces utilisateur (`MainApp`, `ConsoleApp`)
-- **Interface JavaFX** :
+### F5. Interfaces utilisateur (`MainApp`, `CyberCore3DView`, `ConsoleApp`)
+- **Interface JavaFX 3D (Thème True Red & Carbon Black)** :
+  - Palette rouge tactique pure (`#EF4444` / `#DC2626` / `#B91C1C`) sur noir carbone (`#060606`–`#1A1A1A`), accent cyan (`#38BDF8`) pour le bouclier et ambre (`#F59E0B`) pour les avertissements, avec **parité Sombre/Clair complète** (`cybershield-dark.css` / `cybershield-light.css`) et bouton rapide `Light`/`Dark` dans l'en-tête.
   - Barre supérieure avec onglets icônes : **Overview**, **Live Events**, **Network**, **Threats**, **Threads**, **Reports**, **Settings**.
-  - **Overview** en 3 colonnes : courbe temps réel + badges pilules + contrôle moteur + grille d'hôtes à gauche ; 3 cartes dégradées + flux d'alertes au centre ; *Security Feed* + *Ask Assistant* à droite.
+  - **Overview** : bannière `// CYBERSHIELD` avec pluie hexadécimale bicolore (`matrixBg`), scène interactive JavaFX 3D **`CyberCore3DView`** (drag-to-orbit), 3 cartes KPI 3D inclinables à la souris (`PACKET_STREAM`, `NEURAL_RECON`, `BREACH_ALERTS`), courbe temps réel, badges pilules, contrôle moteur, grille d'hôtes, flux d'alertes, *Security Feed* et *Ask Assistant*.
   - **Live Events** : tableau temps réel avec recherche, filtres, formatage monospace (`KB`/`MB`) et panneau *Event Details* avec bouton `Block Source IP`.
   - **Threats** : espace d'investigation avec onglets par statut, tableau compact `38 px`, barres de risque et inspecteur latéral *Threat Inspector*.
   - **Network** : topologie interactive avec zoom, pan, filtrage par rôle d'appareil et inspecteur.
@@ -132,11 +142,13 @@ Le projet a été construit selon une démarche incrémentale rigoureuse en 7 ph
 | :--- | :--- |
 | `model` | Modèles de données (`NetworkEvent`, `SecurityAlert`, `BlockedIpEntry`, `DashboardSnapshot`, etc.) |
 | `simulation` | Producteurs réseau multi-hôtes (`NetworkSimulator`, `VirtualHostTask`) |
-| `concurrency` | Pools, file bornée, sémaphore et monitoring (`ThreadPoolManager`, `BoundedEventQueue`, `PerimeterGatekeeper`, `ThreadMonitorService`, `ErrorTracker`) |
+| `threads` | Pools, file bornée, sémaphore, verrous, moniteurs et monitoring (`ThreadPoolManager`, `CustomTaskThreadPool`, `BoundedEventQueue`, `PerimeterGatekeeper`, `EventHandoffChannel`, `SecureLockCoordinator`, `ThreadMonitorService`, `ErrorTracker`) |
+| `streams` | Analytique complète Java Streams Parts 1 & 2, lambdas & interfaces fonctionnelles (`StreamAnalyticsService`) |
+| `exceptions` | Exceptions personnalisées métier (`CyberShieldException`, `DatabaseAccessException`, `InvalidQueueCapacityException`, `ThreatValidationException`) |
 | `engine` | Moteur consommateur central (`EventProcessingEngine`) |
-| `detection` | Détecteurs de menaces et moteur de scoring (`RiskScoringEngine`, `HybridDetectionEngine`, `IpActivityState`) |
+| `detection` | Détecteurs de menaces et moteur de scoring (`AbstractThreatDetector`, `RiskScoringEngine`, `HybridDetectionEngine`, `IpActivityState`) |
 | `ai` | Modèles ML, profils, corrélation et assistant (`MachineLearningLabService`, `DeviceBehavioralProfile`, `IncidentCorrelationEngine`, `SecurityAssistantService`) |
-| `analytics` | Streams API et benchmarks (`StreamAnalyticsService`, `PerformanceLabService`, `StressTestService`, `MapsBenchmarkService`) |
+| `analytics` | Registre de collections et benchmarks (`CollectionRegistry`, `PerformanceLabService`, `StressTestService`, `MapsBenchmarkService`) |
 | `repository` | Accès SQLite sécurisé par `PreparedStatement` |
 | `service` | Façade applicative (`CyberShieldService`, `NotificationService`, `PresentationModeService`) |
 | `controller` | Contrôleurs des vues JavaFX et console |
@@ -167,7 +179,7 @@ Le projet a été construit selon une démarche incrémentale rigoureuse en 7 ph
 - **Arrêt gracieux** : `ThreadPoolManager.shutdown()` appelle `shutdown()` puis `awaitTermination()` sur les 4 pools avant `shutdownNow()`.
 - **Sécurité** : Requêtes SQL paramétrées, validation des chemins/entrées (`InputValidator`), zéro exposition de secrets.
 
-### 6.2 Suite de tests automatisés (30 tests JUnit 5 — 100 % réussis)
+### 6.2 Suite de tests automatisés (40 tests JUnit 5 — 100 % réussis)
 
 | Classe de test | Nb tests | Périmètre vérifié |
 | :--- | :---: | :--- |
@@ -178,6 +190,8 @@ Le projet a été construit selon une démarche incrémentale rigoureuse en 7 ph
 | `Phase2IntegrationTest` | 5 | Scénarios, expiration de blocage, persistance SQLite |
 | `Phase4SocTest` | 4 | Topologie, notifications, exports CSV/JSON/PDF |
 | `Phase5ReliabilityTest` | 5 | Récupération d'erreurs, validation d'entrées, tests de charge |
+| `CourseConceptsTest` | 5 | Exceptions, `AbstractThreatDetector`, `CollectionRegistry`, lambdas & `Comparator` |
+| `ThreadsAndStreamsCourseTest` | 5 | Streams Parts 1–2, `CustomTaskThreadPool`, `EventHandoffChannel`, `SecureLockCoordinator`, `PhaseAlternator`, états `Thread.State` |
 
 ---
 
@@ -265,7 +279,7 @@ Les threads consommateurs lisent la file bornée (`eventQueue.poll(100, TimeUnit
 ## 10. Guide d'installation, compilation et exécution
 
 - **Prérequis** : JDK 21, Apache Maven 3.9+ (ou utiliser la version portable `CyberShield-v1.0.0/Portable/CyberShield/CyberShield.exe` sans prérequis).
-- **Lancer les tests automatisés (30/30)** :
+- **Lancer les tests automatisés (40/40)** :
   ```powershell
   mvn test
   ```
@@ -282,3 +296,29 @@ Les threads consommateurs lisent la file bornée (`eventQueue.poll(100, TimeUnit
   mvn clean package
   java -jar target\cybershield-1.0.0.jar
   ```
+
+---
+
+## 11. Traçabilité complète des 10 cours Java Avancée (EMSI Tanger)
+
+| Support de cours | Concepts Java appliqués | Implémentation dans CyberShield |
+| :--- | :--- | :--- |
+| **`Exception.pdf`** | Blocs `static`, constantes/méthodes `final`, `try/catch/finally`, `throw`/`throws`, exceptions vérifiées & non vérifiées | `exceptions.CyberShieldException`, `DatabaseAccessException`, `InvalidQueueCapacityException`, `ThreatValidationException`, `threads.BoundedEventQueue`, `threads.ErrorTracker`, `repository.DatabaseManager` |
+| **`JAVA- Chap1.pdf`** | Classe abstraite, encapsulation `protected`, méthode template `final`, polymorphisme | `detection.AbstractThreatDetector` (`evaluate`, `clampRisk`, `describe`) |
+| **`JAVA- Chap1_List.pdf`** | `ArrayList`/`subList`, `HashSet` (union/intersection/différence/`Iterator`), `TreeSet`, `HashMap`, benchmark `O(n)` vs `O(1)` | `analytics.CollectionRegistry` |
+| **`JAVA- Lambda.pdf`** | `@FunctionalInterface`, lambdas (expression & bloc), tri `Comparator` (`list.sort((a,b)->...)`) | `detection.ThreatDetector`, `RiskScoringEngine.createDefaultWithLambdas()`, `streams.StreamAnalyticsService` (`EventFilter`, `RiskMetric`, `filterEvents`, `sortByRiskDescending`, `computeTotalMetric`) |
+| **`JAVA- Streams_part1.pdf`** | `filter`, `map`, `mapToInt`, `distinct`, `sorted`, `limit`, `collect`, `count`, `forEach`, `min`, `max`, `average`, flux à usage unique | `streams.StreamAnalyticsService` (`getDistinctSourceIps`, `paginateEvents`, `forEachSuspiciousEvent`, `getAverageRiskScore`, `getMinRiskScore`, `getMaxRiskScore`) |
+| **`JAVA- Streams_part2.pdf`** | `flatMap`, `skip`, `peek`, `ifPresent`, `reduce` (numérique & objet `RiskSummary`), `findFirst`, `findAny`, `allMatch`, `anyMatch`, `noneMatch`, `groupingBy` + `averagingDouble` | `streams.StreamAnalyticsService` (`averageRiskByEventType`, `traceHighRiskPipeline`, `findHighestRiskEvent`, `findFirstCriticalEvent`, `findAnySuspiciousEvent`, `hasAnyCriticalThreat`, `allEventsWithinRiskLimit`, `hasNoSuspiciousEvents`, `buildRiskSummary`) |
+| **`JAVA- Threads.pdf`** | `Runnable`, `start()`/`sleep()`/`join()`, isolation des exceptions, `synchronized(this)`, `synchronized(map)` sur `ConcurrentHashMap` | `threads.EventHandoffChannel` (`incrementCounter`, `toggleKeySafely`), `simulation.VirtualHostTask`, `simulation.NetworkSimulator` |
+| **`JAVA- Threads - Part2.pdf`** | Pool custom (`ArrayBlockingQueue`), `ExecutorService` (`execute`, `submit`, `Future.isDone`/`get`, `invokeAll`, `invokeAny`), `wait()`/`notify()` & `notifyAll()` | `threads.CustomTaskThreadPool`, `threads.ThreadPoolManager`, `threads.EventHandoffChannel` (`publish`, `receive`, `awaitStartSignal`, `broadcastStartSignal`) |
+| **`JAVA- Threads - Part3.pdf`** | États `Thread.State`, `ReentrantLock(true)` + `finally unlock()`, `lockInterruptibly()`, `Condition` (`await`/`signal`), évitement de *deadlock* (`tryLock`) | `threads.SecureLockCoordinator` (`incrementCount`, `executeInterruptibly`, `put`, `take`, `executeWithTwoLocks`), `threads.ThreadMonitorService` (`countThreadsByState`, `formatThreadLifecycleSummary`) |
+| **`JAVA- Threads - Part4.pdf`** | `Semaphore` équitable + `LongAdder`, `acquire(n)`/`release(n)`, `tryAcquire` sécurisé, alternance Ping-Pong à 2 sémaphores | `threads.PerimeterGatekeeper` (`connectBlocking(int)`, `disconnect(int)`, `executeWithPermit`, `PhaseAlternator`) |
+
+---
+
+## 12. État GitHub & Intégration Continue (au 02/01/2027)
+
+- **Branche `main`** : Pull Request **#1** fusionnée (`squash merge`, commit `4b40cc2`).
+- **GitHub Actions CI (`.github/workflows/ci.yml`)** : Exécution verte (`SUCCESS`) sur **`ubuntu-latest`** et **`windows-latest`**.
+- **Suite de tests** : **40/40 tests JUnit 5 réussis** (`CourseConceptsTest` et `ThreadsAndStreamsCourseTest` inclus) — JaCoCo : **128 classes analysées**.
+- **Profil GitHub (`BS-MONS/BS-MONS`)** : Mis à jour avec les compétences `Java` / `Maven` et le projet `CyberShield` en tête des *Featured Projects*.

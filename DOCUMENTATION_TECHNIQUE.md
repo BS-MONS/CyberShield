@@ -15,22 +15,25 @@ Ce projet démontre la maîtrise avancée de trois piliers fondamentaux de Java 
 
 ## 2. Architecture du système
 
-L'architecture suit les principes **SOLID**, l'encapsulation et la séparation des responsabilités (*Separation of Concerns*) à travers 12 packages dédiés :
+L'architecture suit les principes **SOLID**, l'encapsulation et la séparation des responsabilités (*Separation of Concerns*) à travers 15 packages dédiés :
 
 | Package | Rôle |
 |---|---|
 | `com.cybershield.model` | Modèles de données immuables et énumérations (`NetworkEvent`, `SecurityAlert`, `BlockedIpEntry`, `ThreatSeverity`, `EventType`, `DashboardSnapshot`, `BenchmarkResult`). |
 | `com.cybershield.config` | Configuration centralisée (`SecurityConfig`) adossée à une `HashMap` et protégée par `ReentrantReadWriteLock`. |
+| `com.cybershield.exceptions` | Hiérarchie d'exceptions personnalisées (`CyberShieldException`, `DatabaseAccessException`, `InvalidQueueCapacityException`, `ThreatValidationException`). |
 | `com.cybershield.simulation` | Simulateur réseau (`NetworkSimulator`, `VirtualHostTask`) générant des événements normaux et des attaques synthétiques. |
-| `com.cybershield.concurrency` | File bornée (`BoundedEventQueue`), gestionnaire de pools (`ThreadPoolManager`) et sonde de threads (`ThreadMonitorService`). |
-| `com.cybershield.detection` | Règles de détection (`ThreatDetector`, `FailedAuthDetector`, `AbnormalTrafficDetector`, `UnusualAccessDetector`, `RiskScoringEngine`). |
+| `com.cybershield.threads` | Concurrence avancée (`BoundedEventQueue`, `CustomTaskThreadPool`, `ErrorTracker`, `EventHandoffChannel`, `PerimeterGatekeeper`, `SecureLockCoordinator`, `ThreadMonitorService`, `ThreadPoolManager`). |
+| `com.cybershield.streams` | Service analytique dédié (`StreamAnalyticsService`) couvrant l'intégralité de l'API Java Streams (Parts 1 & 2) et les interfaces fonctionnelles / lambdas. |
+| `com.cybershield.detection` | Règles de détection (`ThreatDetector`, `AbstractThreatDetector`, `FailedAuthDetector`, `AbnormalTrafficDetector`, `UnusualAccessDetector`, `RiskScoringEngine`). |
+| `com.cybershield.ai` | Détection hybride (`HybridDetectionEngine`), profilage comportemental, ML local (Régression Logistique, Naive Bayes), corrélation d'incidents et assistant analytique. |
 | `com.cybershield.engine` | Moteur consommateur (`EventProcessingEngine`) orchestrant l'analyse, les Maps concurrentes, l'historique `TreeMap` et les alertes. |
-| `com.cybershield.analytics` | Service analytique (`StreamAnalyticsService`) exploitant l'API Streams et les benchmarks séquentiel/parallèle. |
+| `com.cybershield.analytics` | Registre de collections (`CollectionRegistry`), laboratoire de performance (`PerformanceLabService`), stress test (`StressTestService`) et benchmark de Maps (`MapsBenchmarkService`). |
 | `com.cybershield.repository` | Persistance SQLite en mode WAL (`DatabaseManager`, `EventRepository`, `AlertRepository`, `BlockedIpRepository`). |
-| `com.cybershield.service` | Façade applicative (`CyberShieldService`) unifiant simulation, détection, analytique et persistance. |
-| `com.cybershield.controller` | Contrôleurs des 6 pages JavaFX (`OverviewController`, `LiveMonitorController`, `ThreatManagementController`, `ThreadMonitorController`, `AnalyticsController`, `SettingsController`). |
-| `com.cybershield.view` | Interface graphique JavaFX (`MainApp`, `Launcher`) et feuille de style SOC sombre (`cybershield.css`). |
-| `com.cybershield.util` | Utilitaires (`IpGenerator`, `TimeUtils`, `CsvExporter`). |
+| `com.cybershield.service` | Façade applicative (`CyberShieldService`, `NotificationService`, `PresentationModeService`) unifiant simulation, détection, analytique et persistance. |
+| `com.cybershield.controller` | Contrôleurs des écrans JavaFX (`OverviewController`, `LiveMonitorController`, `NetworkTopologyController`, `GlobalThreatMapController`, `ThreatManagementController`, `IncidentWorkspaceController`, `EventExplorerController`, `ThreadMonitorController`, `SystemHealthController`, `AnalyticsController`, `MlLabController`, `ReportingCenterController`, `NotificationCenterController`, `PresentationModeController`, `SettingsController`). |
+| `com.cybershield.view` | Interface graphique JavaFX (`MainApp`, `Launcher`, `CyberCore3DView`, `ConsoleApp`, `OnboardingWizard`, `UiIcons`) et thèmes **True Red & Carbon Black 3D** (`cybershield-dark.css` / `cybershield-light.css`). |
+| `com.cybershield.util` | Utilitaires (`IpGenerator`, `TimeUtils`, `CsvExporter`, `InputValidator`, `CrashRecoveryManager`, `ReportGeneratorService`, `GeoLocationUtil`, `VersionInfo`). |
 
 ### Patrons de conception (Design Patterns) appliqués
 - **Producer-Consumer** : découplage entre la génération réseau (`VirtualHostTask`) et l'analyse (`EventProcessingEngine`) via `BoundedEventQueue`.
@@ -293,3 +296,36 @@ L'interface JavaFX (`MainApp`) adopte une ergonomie SOC inspirée de *Microsoft 
 - **Laboratoire de Stress (`StressTestService`)** : tests configurables jusqu'à **5 000 000 d'événements** (avec garde-fou mémoire), barre de progression et annulation.
 - **Comparaison de Maps (`MapsBenchmarkService`)** : comparaison mesurée de `HashMap`, `ConcurrentHashMap`, `TreeMap`, `LinkedHashMap` et `ConcurrentSkipListMap`.
 - **Couverture de code** : intégration de **JaCoCo (`0.8.12`)** dans `pom.xml`.
+
+---
+
+## 14. Refonte v1.1.0 : Thème 3D True Red & Carbon Black et Cours Java Avancée (EMSI)
+
+### 14.1 Refonte visuelle 3D (`view` & `styles/`)
+- **`CyberCore3DView`** (`SubScene` JavaFX 3D avec `PerspectiveCamera` à `z = -270`) : noyau de menace rouge tactique (`#EF4444` / `#DC2626`) encapsulé dans un cristal de défense cyan translucide (`#38BDF8`), rotation interactive à la souris (*drag-to-orbit*) et réaction en temps réel à l'état de simulation, au débit et au thème.
+- **`OverviewController`** : bannière `// CYBERSHIELD` avec pluie hexadécimale bicolore (`matrixBg`, `setManaged(false)`), cartes KPI 3D inclinables à la souris (`PACKET_STREAM`, `NEURAL_RECON`, `BREACH_ALERTS`).
+- **Thèmes Sombre & Clair complets** (`cybershield-dark.css` / `cybershield-light.css`) : palette rouge tactique pure + noir carbone (`#060606`–`#1A1A1A`), effets 3D biseautés compatibles JavaFX 21 CSS, et bascule rapide `Light`/`Dark` dans l'en-tête (`MainApp`).
+
+### 14.2 Séparation des packages `streams`, `threads` et `exceptions`
+- `com.cybershield.analytics.StreamAnalyticsService` → déplacé vers **`com.cybershield.streams`**.
+- `com.cybershield.concurrency.*` → déplacé vers **`com.cybershield.threads`** (package `concurrency/` supprimé).
+- Nouveau package **`com.cybershield.exceptions`** centralisant les exceptions métier.
+
+### 14.3 Traçabilité des 10 supports de cours Java Avancée (EMSI Tanger)
+
+| Support de cours | Concepts appliqués | Classes & méthodes clés |
+| :--- | :--- | :--- |
+| **`Exception.pdf`** | Blocs `static`, constantes/méthodes `final`, `try/catch/finally`, `throw`/`throws`, exceptions vérifiées & non vérifiées | `com.cybershield.exceptions.*`, `BoundedEventQueue`, `ErrorTracker`, `DatabaseManager.openCheckedConnection()` |
+| **`JAVA- Chap1.pdf`** | Classe abstraite, encapsulation `protected`, méthode template `final` | `detection.AbstractThreatDetector` (`evaluate`, `clampRisk`, `describe`) |
+| **`JAVA- Chap1_List.pdf`** | `ArrayList`/`subList`, `HashSet` (union/intersection/différence/`Iterator`), `TreeSet` trié, `HashMap`, benchmark `O(n)` vs `O(1)` | `analytics.CollectionRegistry` |
+| **`JAVA- Lambda.pdf`** | `@FunctionalInterface`, lambdas expression/bloc, tri `Comparator` (`list.sort((a,b)->...)`) | `detection.ThreatDetector`, `RiskScoringEngine.createDefaultWithLambdas()`, `streams.StreamAnalyticsService` (`EventFilter`, `RiskMetric`, `filterEvents`, `sortByRiskDescending`, `computeTotalMetric`) |
+| **`JAVA- Streams_part1.pdf`** | `filter`, `map`, `mapToInt`, `distinct`, `sorted`, `limit`, `collect`, `count`, `forEach`, `min`, `max`, `average`, flux à usage unique | `streams.StreamAnalyticsService` (`getDistinctSourceIps`, `paginateEvents`, `forEachSuspiciousEvent`, `getAverageRiskScore`, `getMinRiskScore`, `getMaxRiskScore`) |
+| **`JAVA- Streams_part2.pdf`** | `flatMap`, `skip`, `peek`, `ifPresent`, `reduce` (numérique + objet `RiskSummary`), `findFirst`, `findAny`, `allMatch`, `anyMatch`, `noneMatch`, `groupingBy` + `averagingDouble` | `streams.StreamAnalyticsService` (`averageRiskByEventType`, `traceHighRiskPipeline`, `findHighestRiskEvent`, `findFirstCriticalEvent`, `findAnySuspiciousEvent`, `hasAnyCriticalThreat`, `allEventsWithinRiskLimit`, `hasNoSuspiciousEvents`, `buildRiskSummary`) |
+| **`JAVA- Threads.pdf`** | `Runnable`, `start()`/`sleep()`/`join()`, isolation des exceptions worker, `synchronized(this)`, `synchronized(map)` sur `ConcurrentHashMap` | `threads.EventHandoffChannel` (`incrementCounter`, `toggleKeySafely`), `VirtualHostTask`, `NetworkSimulator` |
+| **`JAVA- Threads - Part2.pdf`** | Pool custom (`ArrayBlockingQueue`), `ExecutorService` (`execute`, `submit`, `Future.isDone`/`get`, `invokeAll`, `invokeAny`), `wait()`/`notify()` & `notifyAll()` | `threads.CustomTaskThreadPool`, `threads.ThreadPoolManager`, `threads.EventHandoffChannel` (`publish`, `receive`, `awaitStartSignal`, `broadcastStartSignal`) |
+| **`JAVA- Threads - Part3.pdf`** | États `Thread.State`, `ReentrantLock(true)` + `finally unlock()`, `lockInterruptibly()`, `Condition` (`await`/`signal`), évitement de *deadlock* via `tryLock(timeout)` | `threads.SecureLockCoordinator` (`incrementCount`, `executeInterruptibly`, `put`, `take`, `executeWithTwoLocks`), `threads.ThreadMonitorService` (`countThreadsByState`, `formatThreadLifecycleSummary`) |
+| **`JAVA- Threads - Part4.pdf`** | `Semaphore` équitable + `LongAdder`, `acquire(n)`/`release(n)`, `tryAcquire` sécurisé, alternance Ping-Pong à 2 sémaphores | `threads.PerimeterGatekeeper` (`connectBlocking(int)`, `disconnect(int)`, `executeWithPermit`, `PhaseAlternator`) |
+
+### 14.4 Tests & Intégration Continue (GitHub Actions)
+- Ajout de `CourseConceptsTest` (5 tests) et `ThreadsAndStreamsCourseTest` (5 tests) → **40/40 tests JUnit 5 réussis** (`JaCoCo` : 128 classes analysées).
+- Correction des déclarations dupliquées dans `StreamAnalyticsService.java` et fusion de la PR #1 dans `main` (`4b40cc2`) avec CI verte sur **`ubuntu-latest`** et **`windows-latest`**.
